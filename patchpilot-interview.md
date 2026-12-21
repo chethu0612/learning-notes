@@ -52,3 +52,20 @@ Revision notes for the PatchPilot project (github.com/chethu0612/patchpilot).
    "The agent catches the connection error with try/except, prints a message and tries again on the next cycle, so it never crashes. When the API comes back, reports start succeeding again."
 3. **Why use a timeout on the request?**
    "So the agent doesn't hang forever if the server is slow or unreachable. After 5 seconds it gives up and moves on."
+
+## Step 5: PostgreSQL in Docker (patchpilot-db container)
+
+*What I built: ran PostgreSQL 16 in a Docker container with a volume, created a servers table and practised SQL by hand.*
+
+1. **What is the difference between a Docker image and a container?**
+   "An image is a stored template, like a recipe. A container is a running copy of that image. One image can run many containers."
+2. **Why did you use a Docker volume for PostgreSQL?**
+   "The volume stores the database files outside the container, so the data survives restarts and even deleting the container. I tested it: after docker restart, my row was still there."
+3. **What does -p 5432:5432 mean?**
+   "Port mapping: port 5432 on my laptop forwards to port 5432 inside the container, so applications on my machine can reach the database."
+4. **What is a PRIMARY KEY?**
+   "A column whose value must be unique for each row. I used hostname, so each server has exactly one row."
+5. **Why must UPDATE and DELETE always have a WHERE clause?**
+   "Without WHERE, the change applies to every row in the table. That's a classic production mistake."
+6. **You got 'syntax error at or near "-"'. What was wrong?**
+   "I typed cpu-percent with a hyphen instead of cpu_percent with an underscore. SQL read the hyphen as minus. The error message and the ^ arrow showed exactly where the problem was."
