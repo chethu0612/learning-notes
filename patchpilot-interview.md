@@ -69,3 +69,20 @@ Revision notes for the PatchPilot project (github.com/chethu0612/patchpilot).
    "Without WHERE, the change applies to every row in the table. That's a classic production mistake."
 6. **You got 'syntax error at or near "-"'. What was wrong?**
    "I typed cpu-percent with a hyphen instead of cpu_percent with an underscore. SQL read the hyphen as minus. The error message and the ^ arrow showed exactly where the problem was."
+
+## Step 6: API stores data in PostgreSQL (api/db.py, api/main.py)
+
+*What I built: replaced the in-memory dictionary with PostgreSQL using SQLAlchemy, so reports survive API restarts.*
+
+1. **What is an ORM, and why use SQLAlchemy?**
+   "An ORM maps Python classes to database tables, so I work with Python objects and it writes the SQL for me. My Server class maps to the servers table."
+2. **What is a connection string?**
+   "The address of the database: type and driver, username, password, host, port and database name, like postgresql+psycopg://user:pass@localhost:5432/patchpilot."
+3. **Why read DATABASE_URL from an environment variable?**
+   "So the same code can connect to different databases in different environments, like my laptop, Docker or Kubernetes, without changing code, and the password stays out of the code."
+4. **What does session.commit() do?**
+   "It saves the changes permanently. Without commit, the changes are thrown away when the session closes."
+5. **What is an upsert?**
+   "Insert the row if it doesn't exist, update it if it does. My POST /servers looks up the hostname first, creates it if missing, then updates the values."
+6. **How did you prove the data persists?**
+   "I restarted the API and GET /servers still returned both servers. In Step 3, with in-memory storage, the list came back empty."
