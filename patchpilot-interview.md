@@ -41,3 +41,14 @@ Revision notes for the PatchPilot project (github.com/chethu0612/patchpilot).
 
 1. **How did you troubleshoot it?**
    "The error was a DNS failure, so WSL couldn't turn github.com into an IP. I checked with resolvectl and ping. It was a temporary glitch, so after DNS came back I pulled and pushed successfully."
+
+## Step 4: Agent sends real data to the API (agent/agent.py)
+
+*What I built: the agent collects CPU, memory and disk every 10 seconds and POSTs them to the API with the requests library.*
+
+1. **How does your agent send data to the API?**
+   "It calls my collect() function, then uses the requests library to send the result as JSON with an HTTP POST to /servers, every 10 seconds."
+2. **What happens if the API is down?**
+   "The agent catches the connection error with try/except, prints a message and tries again on the next cycle, so it never crashes. When the API comes back, reports start succeeding again."
+3. **Why use a timeout on the request?**
+   "So the agent doesn't hang forever if the server is slow or unreachable. After 5 seconds it gives up and moves on."
