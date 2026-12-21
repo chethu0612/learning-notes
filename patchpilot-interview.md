@@ -1,0 +1,43 @@
+# PatchPilot: interview questions by step
+
+Revision notes for the PatchPilot project (github.com/chethu0612/patchpilot).
+
+## Step 1: Agent collector (agent/collector.py)
+
+*What I built: a Python script that reads CPU, memory and disk using psutil.*
+
+1. **What does your agent collect, and how?**
+   "It uses the psutil library to read CPU, memory and disk usage, and returns them as a dictionary, which becomes JSON when it's sent to the API."
+2. **Why use a virtual environment (venv)?**
+   "To keep each project's packages separate, so versions don't clash with other projects or system Python, and the project can be recreated on any machine."
+3. **Your script failed with `No module named 'psutil'`. Why?**
+   "VS Code ran it with Windows Python, but psutil was installed only in the Ubuntu venv. I ran it from the WSL terminal with the venv activated."
+
+## Step 2: FastAPI /health endpoint (api/main.py)
+
+*What I built: my first API, which answers {"status": "ok"}.*
+
+1. **What is a REST API?**
+   "A way for programs to talk over HTTP, using methods like GET and POST and exchanging JSON data."
+2. **Why have a /health endpoint?**
+   "So Kubernetes, load balancers and monitoring tools can check the service is alive, and restart or remove it if it isn't."
+3. **What does a 404 mean, and how did you fix one?**
+   "The path doesn't exist on the server. My route was missing the leading slash, so /health didn't match. I found it from the uvicorn logs."
+
+## Step 3: POST /servers and GET /servers (api/main.py)
+
+*What I built: the API receives server reports, validates them and lists them.*
+
+1. **GET vs POST?**
+   "GET reads data. POST sends new data to the server."
+2. **What does Pydantic do?**
+   "It validates incoming JSON against a model. Wrong types are rejected automatically with a 422 error."
+3. **Why did your data disappear?**
+   "It was stored in memory, and the server restarted. That's why the next step is PostgreSQL, for persistent storage."
+
+## Side lesson: git push failed (DNS)
+
+*What happened: git push said "Could not resolve hostname github.com".*
+
+1. **How did you troubleshoot it?**
+   "The error was a DNS failure, so WSL couldn't turn github.com into an IP. I checked with resolvectl and ping. It was a temporary glitch, so after DNS came back I pulled and pushed successfully."
