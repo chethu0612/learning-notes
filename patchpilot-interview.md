@@ -86,3 +86,33 @@ Revision notes for the PatchPilot project (github.com/chethu0612/patchpilot).
    "Insert the row if it doesn't exist, update it if it does. My POST /servers looks up the hostname first, creates it if missing, then updates the values."
 6. **How did you prove the data persists?**
    "I restarted the API and GET /servers still returned both servers. In Step 3, with in-memory storage, the list came back empty."
+
+## Step 7: Tests with pytest (tests/test_api.py)
+
+*What I built: three automatic tests for the API: health check, validation (422) and saving to the database.*
+
+1. **Why write tests?**
+   "To check automatically that my code still works after every change. Later, GitHub Actions runs them on every push, so broken code is caught before deployment."
+2. **What does assert do?**
+   "It checks that something is true. If it is not, the test fails and shows the actual value."
+3. **What is TestClient?**
+   "FastAPI's built-in client that calls the API directly in Python, without starting a server."
+4. **What is the problem with your database test?**
+   "It writes a real row into my main database. The proper way is a separate test database, which I will add later."
+
+## Step 8: Docker image and Docker Compose (Dockerfile, docker-compose.yml)
+
+*What I built: a Dockerfile for the API and a Compose file that starts the API and PostgreSQL together with one command.*
+
+1. **What is a Dockerfile?**
+   "A recipe to build an image: start from a base image, copy the code, install packages and set the start command."
+2. **Why copy requirements.txt before the code?**
+   "Docker caches each layer. If only the code changes, the slow pip install step is reused, so builds are faster."
+3. **Why --host 0.0.0.0 in the container?**
+   "Inside a container, 127.0.0.1 only accepts connections from inside it. 0.0.0.0 listens on all interfaces, so the published port works."
+4. **Why does the API use db and not localhost?**
+   "In a container, localhost means the container itself. Compose gives each service a DNS name, so the API reaches the database at db."
+5. **What does depends_on with service_healthy do?**
+   "The API starts only after the database passes its health check, so it does not fail at startup."
+6. **docker compose down vs down -v?**
+   "down removes the containers but keeps the volume. down -v also deletes the volume, so the data is lost."
